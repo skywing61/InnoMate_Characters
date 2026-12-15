@@ -1,0 +1,19 @@
+{
+  "rules": {
+    "votes": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true && !newData.exists()",
+      "$character": {
+        "$visitor": {
+          ".write": "auth != null && auth.uid === $visitor && !data.exists() && newData.exists()",
+          ".validate": "$character.matches(/^[0-9A-Za-z_-]{1,20}$/) && newData.isNumber() && newData.val() <= now"
+        }
+      }
+    },
+    "admins": {
+      "$visitor": {
+        ".read": "auth != null && auth.uid === $visitor"
+      }
+    }
+  }
+}

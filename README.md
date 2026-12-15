@@ -10,6 +10,11 @@
 | `magic.js` | 切換角色時的虹彩特效 |
 | `style.css` | 版面樣式，含手機直式與橫式 |
 | `index.html` | 頁面結構與底座光圈 |
+| `vote.js` | 「投我！」按鈕 |
+| `results.html`、`results.js`、`results.css` | 開票頁：即時票數、開票動畫、歸零 |
+| `vote-store.js` | 投票資料的存取（Firebase 或示範模式） |
+| `firebase-config.js` | Firebase 連線設定，還沒設定時是 `null` |
+| `database.rules.json` | 資料庫規則：每人每個角色只能投一次、只有管理裝置能歸零 |
 
 ## 影片
 每個角色有兩個檔案，更換時要一起換：
@@ -20,3 +25,21 @@
 
 ## 手機版條件
 直式且寬度 700px 以下。`style.css` 與 `app.js` 的條件必須相同。
+
+## 投票與開票
+- 首頁在頭像上方有「投我！」按鈕，投給目前選的角色。每位訪客對每個角色只能投一次，重新整理也不能重投，可以投多個角色。
+- 開票頁是 `results.html`：打開時所有票數從 0 開始往上跳，之後有人投票會即時加上去。「重新開票」可以再播一次動畫。
+- 「票數歸零」只有加入白名單的裝置能按，按下後還要再確認一次。
+- 還沒設定後端時，首頁不會出現投票按鈕。網址加 `?demo`（例如 `index.html?demo`、`results.html?demo`）可以用示範模式試用，票數只存在這台電腦的瀏覽器。
+
+訪客不用登入：Firebase 會給每個瀏覽器一組匿名 ID 並記住它，資料庫規則限定一個 ID 對一個角色只能寫入一次。清除瀏覽器資料或用無痕視窗會拿到新的 ID，這是不需要登入時的限制。
+
+### 第一次設定（約 10 分鐘，用你現有的 Google 帳號）
+1. 到 Firebase 主控台新增專案，可以直接選你現有的 Google Cloud 專案。
+2. Authentication → Sign-in method：啟用「匿名」。
+3. Realtime Database → 建立資料庫，地區建議選新加坡（asia-southeast1），以「鎖定模式」開始。
+4. Realtime Database → 規則：把 `database.rules.json` 的內容整個貼上，按「發布」。
+5. 專案設定 → 一般 → 新增「網頁」應用程式，把畫面上的 `firebaseConfig` 貼進 `firebase-config.js`（要包含 `databaseURL`）。
+6. 在要負責歸零的電腦打開 `results.html`，展開「這台裝置還不能歸零」，複製裝置 ID。到 Realtime Database 的資料頁，在最上層新增 `admins`，底下新增一筆：名稱是那串 ID，值是 `true`。重新整理開票頁後就能歸零。
+
+免費方案（Spark）同一時間最多約 100 個瀏覽器連線，展場人數更多時要改用依用量計費的 Blaze 方案。

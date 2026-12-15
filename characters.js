@@ -13,6 +13,12 @@
  */
 window.SETTINGS = {
   title: "角色選擇",
+  // 手機直式左上角的標題（沒填就用 title）
+  phoneTitle: "角色選擇·INNOMATE",
+
+  // 投票：每位訪客對每個角色只能投一次，可以投多個角色
+  // 後端設定在 firebase-config.js；還沒設定時按鈕不會出現（網址加 ?demo 可在本機試用）
+  vote: { enabled: true, label: "投我！", votedLabel: "已投票 ✓" },
 
   // 虛擬艙（連同影片）的大小，1 = 原始大小
   chamberScale: 0.9,

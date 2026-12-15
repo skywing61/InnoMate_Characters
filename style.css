@@ -55,6 +55,8 @@ h1 {
   line-height: 1.2;
   margin-bottom: var(--edge);
 }
+/* 投票按鈕＋頭像 */
+.picks { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .grid {
   flex: 1; min-height: 0;
   display: grid;
@@ -107,6 +109,62 @@ h1 {
 }
 .face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .face span { font-size: clamp(16px, 3vmin, 60px); font-weight: 700; opacity: .75; }
+
+/* 投票按鈕：寬度與頭像欄相同 */
+.vote {
+  position: relative;
+  width: calc(var(--cols) * var(--card-w) + (var(--cols) - 1) * var(--gap));
+  margin-bottom: calc(var(--gap) + 4px);
+}
+.vote[hidden] { display: none; }
+.vote.idle { visibility: hidden; } /* 空虛擬艙：保留位置，版面不跳動 */
+.vote button {
+  display: block; width: 100%;
+  padding: .62em 1em;
+  border: 0; border-radius: 999px;
+  font: inherit; font-weight: 800; letter-spacing: .06em;
+  font-size: clamp(16px, 2.6vmin, 44px);
+  color: #23232b;
+  background: linear-gradient(100deg, #8ff0e2, #a9b8ff 30%, #ffb0dc 55%, #d9f59a 80%, #8ff0e2) 0 0 / 200% 100%;
+  box-shadow: 0 6px 22px rgb(140 170 255 / .45), inset 0 0 0 2px rgb(255 255 255 / .7);
+  cursor: pointer;
+  animation: shimmer 5s linear infinite;
+  transition: transform 160ms ease-out, filter 160ms;
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+@media (hover: hover) { .vote button:hover:not(:disabled) { filter: brightness(1.07); } }
+.vote button:active:not(:disabled) { transform: scale(.97); }
+.vote button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.vote button:disabled { cursor: default; }
+.vote button.voted {
+  color: #fff; background: rgb(255 255 255 / .16);
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / .55);
+  animation: none;
+}
+.vote button.pop { animation: pop 460ms cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes pop { 0% { transform: scale(.9); } 60% { transform: scale(1.07); } 100% { transform: scale(1); } }
+/* 投票後的提示，浮在按鈕上方 */
+.vote p {
+  position: absolute; left: 50%; bottom: calc(100% + 8px);
+  transform: translate(-50%, 6px);
+  padding: .45em .9em; border-radius: 999px;
+  background: var(--panel); backdrop-filter: blur(6px);
+  font-size: clamp(13px, 1.8vmin, 28px); white-space: nowrap;
+  opacity: 0; pointer-events: none;
+  transition: opacity 200ms, transform 200ms;
+}
+.vote p.on { opacity: 1; transform: translate(-50%, 0); }
+.spark {
+  position: absolute; left: 50%; top: 50%;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: radial-gradient(#fff 0 18%, hsl(var(--h) 100% 75%) 40%, hsl(var(--h) 100% 65% / 0) 70%);
+  pointer-events: none;
+  animation: spark 750ms ease-out forwards;
+}
+@keyframes spark {
+  from { transform: translate(-50%, -50%) scale(.5); opacity: 1; }
+  to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.3); opacity: 0; }
+}
 
 /* 虛擬艙內的影片 */
 .stage { position: absolute; container-type: size; }
@@ -168,7 +226,10 @@ h1 {
     padding: max(14px, env(safe-area-inset-top)) var(--side) max(14px, env(safe-area-inset-bottom));
   }
   h1 { margin: 0; font-size: 18px; }
+  .picks { flex: none; }
   .grid { flex: none; padding: 6px; }
+  .vote { width: auto; margin: 0 0 10px; }
+  .vote button { font-size: 18px; padding: .55em 1em; }
   .card { aspect-ratio: 1; }
   .face img { object-position: 50% var(--face-y, 12%); }
 }
@@ -184,4 +245,5 @@ h1 {
   .card { transition: none; }
   .breathe { animation: none; }
   .card:has(:checked)::before { animation: none; }
+  .vote button, .vote button.pop { animation: none; }
 }

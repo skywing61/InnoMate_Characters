@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#5f6064">
+  <meta name="robots" content="noindex">
+  <title>開票結果·INNOMATE</title>
+  <link rel="stylesheet" href="results.css">
+</head>
+<body>
+  <main class="board">
+    <header class="head">
+      <div>
+        <h1>開票結果</h1>
+        <p class="brand">INNOMATE</p>
+      </div>
+      <div class="total">
+        <span class="live" id="live">即時更新</span>
+        <p>共 <strong id="total">0</strong> 票</p>
+      </div>
+    </header>
+
+    <!-- 每位角色一列：頭像、名字、票數條、票數。由 results.js 依 characters.js 產生 -->
+    <ol class="rows" id="rows"></ol>
+
+    <!-- 還沒設定投票後端時顯示 -->
+    <section class="setup" id="setup" hidden>
+      <h2>投票功能還沒設定</h2>
+      <p>請依 README「投票與開票」的步驟建立 Firebase 資料庫，並填好 firebase-config.js。</p>
+      <p>想先看畫面，可以在網址後面加上 <code>?demo</code>。</p>
+    </section>
+
+    <footer class="tools" id="tools" hidden>
+      <button type="button" id="replay">重新開票</button>
+      <button type="button" id="demoAdd" hidden>示範：隨機加 10 票</button>
+      <button type="button" class="danger" id="reset">票數歸零</button>
+      <!-- 沒有歸零權限的裝置：顯示這台裝置的 ID，讓管理者加入白名單 -->
+      <details class="admin" id="admin" hidden>
+        <summary>這台裝置還不能歸零，怎麼開通？</summary>
+        <p>到 Firebase 主控台的 Realtime Database，在 <code>admins</code> 底下新增一筆：名稱填下面這串 ID，值填 <code>true</code>。完成後重新整理這頁。</p>
+        <p class="uid"><code id="uid"></code> <button type="button" id="copyUid">複製</button></p>
+        <p class="hint">清除瀏覽器資料後 ID 會改變，需要重新加一次。</p>
+      </details>
+    </footer>
+    <p class="toast" id="toast" role="status"></p>
+    <!-- 歸零前再確認一次 -->
+    <dialog class="confirm" id="confirm">
+      <form method="dialog">
+        <h2>確定要把票數歸零嗎？</h2>
+        <p>所有角色的票數都會變回 0，無法復原。</p>
+        <div class="buttons">
+          <button value="cancel" autofocus>取消</button>
+          <button value="ok" class="danger">歸零</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+
+  <script src="characters.js"></script>
+  <script src="firebase-config.js"></script>
+  <script type="module" src="results.js"></script>
+</body>
+</html>

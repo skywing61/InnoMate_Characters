@@ -1,5 +1,5 @@
 (() => {
-  const { title, background, chamberScale = 1, backgroundShift = 0, defaultId, removeBlack, magic: useMagic } = window.SETTINGS;
+  const { title, phoneTitle, background, chamberScale = 1, backgroundShift = 0, defaultId, removeBlack, magic: useMagic } = window.SETTINGS;
   const characters = window.CHARACTERS;
 
   const $ = (id) => document.getElementById(id);
@@ -16,7 +16,11 @@
   let front = 0;   // 目前顯示中的影片
   let request = 0; // 連續快速點選時，只採用最後一次
 
-  document.title = $("title").textContent = title;
+  document.title = title;
+  // 手機直式的標題可以另外設定（例如加上品牌名）
+  const setTitle = () => { $("title").textContent = (phone.matches && phoneTitle) || title; };
+  setTitle();
+  phone.addEventListener("change", () => { setTitle(); layout(); });
 
   // ---- 背景與虛擬艙定位 ----
   const scene = $("scene");
@@ -62,7 +66,7 @@
     // 手機直式：虛擬艙放在標題與下方頭像之間，盡量放大
     if (phone.matches) {
       const top = $("title").getBoundingClientRect().bottom + 4;
-      const bottom = grid.getBoundingClientRect().top - 10;
+      const bottom = $("picks").getBoundingClientRect().top - 10; // 投票按鈕與頭像的上緣
       const s = Math.min((vw * 0.96) / product.width, (bottom - top) / product.height);
       return place(background.width * s, background.height * s,
         vw / 2 - (product.x + product.width / 2) * s,
@@ -148,6 +152,9 @@
 
   function select(c) {
     const id = ++request;
+    // 通知投票按鈕：目前選的是哪一位
+    window.currentCharacter = c;
+    dispatchEvent(new CustomEvent("characterchange", { detail: c }));
     const animate = magic && id > 1;
     const next = videos[1 - front];
     const nextView = views[1 - front];
