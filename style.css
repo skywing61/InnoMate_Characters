@@ -233,8 +233,22 @@ h1 {
   h1 { margin: 0; font-size: 18px; }
   .picks { flex: none; }
   .grid { flex: none; padding: 6px; }
-  .vote { width: auto; margin: 0 0 10px; }
-  .vote button { font-size: 18px; padding: .55em 1em; }
+  /* 投票按鈕：圓形，浮在虛擬艙右側（高度由 app.js 對準艙體下半部），頭像上方的空間全部留給虛擬艙 */
+  :root { --vote-d: 76px; }
+  .vote {
+    position: fixed; z-index: 3;
+    top: var(--vote-y, 60%); right: var(--side);
+    width: var(--vote-d); height: var(--vote-d); margin: 0;
+    transform: translateY(-50%);
+  }
+  .vote button {
+    width: 100%; height: 100%; padding: 8px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 17px; line-height: 1.15; letter-spacing: .02em;
+  }
+  .vote p { left: auto; right: 0; transform: translateY(6px); }
+  .vote p.on { transform: none; }
   .card { aspect-ratio: 1; }
   .face img { object-position: 50% var(--face-y, 12%); }
 }
