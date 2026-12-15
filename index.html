@@ -69,7 +69,14 @@
   <main class="layout">
     <section class="picker">
       <h1 id="title"></h1>
-      <div class="grid" id="grid" role="radiogroup" aria-labelledby="title"></div>
+      <div class="picks" id="picks">
+        <!-- 投票：vote.js 依目前選的角色切換「投我！」與「已投票」 -->
+        <div class="vote" id="vote" hidden>
+          <button type="button" id="voteButton"><span id="voteLabel"></span></button>
+          <p id="voteNote" role="status"></p>
+        </div>
+        <div class="grid" id="grid" role="radiogroup" aria-labelledby="title"></div>
+      </div>
     </section>
   </main>
 
@@ -77,5 +84,7 @@
   <script src="alpha-video.js"></script>
   <script src="magic.js"></script>
   <script src="app.js"></script>
+  <script src="firebase-config.js"></script>
+  <script type="module" src="vote.js"></script>
 </body>
 </html>

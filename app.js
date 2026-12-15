@@ -1,5 +1,5 @@
 (() => {
-  const { title, background, chamberScale = 1, backgroundShift = 0, defaultId, removeBlack, magic: useMagic } = window.SETTINGS;
+  const { title, phoneTitle, background, chamberScale = 1, backgroundShift = 0, defaultId, removeBlack, magic: useMagic } = window.SETTINGS;
   const characters = window.CHARACTERS;
 
   const $ = (id) => document.getElementById(id);
@@ -16,7 +16,11 @@
   let front = 0;   // 目前顯示中的影片
   let request = 0; // 連續快速點選時，只採用最後一次
 
-  document.title = $("title").textContent = title;
+  document.title = title;
+  // 手機直式的標題可以另外設定（例如加上品牌名）
+  const setTitle = () => { $("title").textContent = (phone.matches && phoneTitle) || title; };
+  setTitle();
+  phone.addEventListener("change", () => { setTitle(); layout(); });
 
   // ---- 背景與虛擬艙定位 ----
   const scene = $("scene");
@@ -62,7 +66,7 @@
     // 手機直式：虛擬艙放在標題與下方頭像之間，盡量放大
     if (phone.matches) {
       const top = $("title").getBoundingClientRect().bottom + 4;
-      const bottom = grid.getBoundingClientRect().top - 10;
+      const bottom = $("picks").getBoundingClientRect().top - 10; // 投票按鈕與頭像的上緣
       const s = Math.min((vw * 0.96) / product.width, (bottom - top) / product.height);
       return place(background.width * s, background.height * s,
         vw / 2 - (product.x + product.width / 2) * s,
@@ -146,8 +150,30 @@
     ? window.createMagic($("magic"))
     : null;
 
+  // ---- 預先載入 ----
+  // 第一位角色開始播放後（一開始是空虛擬艙時則是網頁開啟後），在背景依序下載各角色的影片，之後切換幾乎不用等。
+  // 下載好的影片存成網頁內的暫存網址；省流量模式下不預先下載。
+  const sourceOf = (c) => (alphaView ? c.video.replace(/\.webm$/, "-ios.mp4") : c.video);
+  const preloaded = new Map(); // 影片網址 → 已下載好的暫存網址
+  let preloadStarted = false;
+  async function preloadAll() {
+    if (preloadStarted || navigator.connection?.saveData) return;
+    preloadStarted = true;
+    for (const c of characters) {
+      const url = c.video && sourceOf(c);
+      if (!url || preloaded.has(url)) continue;
+      try {
+        const res = await fetch(url);
+        if (res.ok) preloaded.set(url, URL.createObjectURL(await res.blob()));
+      } catch { /* 下載失敗就維持一般載入 */ }
+    }
+  }
+
   function select(c) {
     const id = ++request;
+    // 通知投票按鈕：目前選的是哪一位
+    window.currentCharacter = c;
+    dispatchEvent(new CustomEvent("characterchange", { detail: c }));
     const animate = magic && id > 1;
     const next = videos[1 - front];
     const nextView = views[1 - front];
@@ -179,6 +205,7 @@
 
     // 沒有影片的項目：只展示空的虛擬艙
     if (!c.video) {
+      if (id === 1) preloadAll();
       next.onplaying = next.onerror = null;
       next.pause();
       return reveal(clear);
@@ -186,6 +213,7 @@
 
     next.onplaying = () => {
       next.onplaying = null;
+      preloadAll();
       if (id !== request) return;
       if (animate) next.pause(); // 停在開頭，換角時才開始播放
       reveal(() => {
@@ -221,7 +249,7 @@
     nextView.classList.remove("on");
     nextView.style.transform = transform;
     if (!alphaView) nextView.classList.toggle("transparent", Boolean(c.transparent)); // 已去背的影片不再套用去黑
-    next.src = alphaView ? c.video.replace(/\.webm$/, "-ios.mp4") : c.video;
+    next.src = preloaded.get(sourceOf(c)) ?? sourceOf(c);
     // 載入失敗由 onerror 處理；被下一次點選中斷屬正常情況
     next.play().catch((e) => {
       // 手機省電模式會禁止自動播放：先停在靜態圖，碰一下畫面就開始
