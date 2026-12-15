@@ -82,7 +82,6 @@ function frame(now) {
     r.lane.style.setProperty("--p", p.toFixed(4));
     r.fill.style.transform = `scaleX(${p})`;
     r.li.classList.toggle("running", t < 1 && r.from !== r.target); // 跑動中頭像會蹦跳
-    r.li.classList.toggle("far", p > 0.55); // 跑過半場後名字改放頭像左邊
     total += n;
   }
   $("total").textContent = total.toLocaleString();
@@ -113,7 +112,7 @@ function openBallots() {
   opened = true;
   for (const r of rows) {
     r.shown = 0; r.target = 0; r.rank.textContent = "";
-    r.li.classList.remove("lead", "far");
+    r.li.classList.remove("lead");
     r.lane.style.setProperty("--p", 0);
     r.fill.style.transform = "scaleX(0)";
   }

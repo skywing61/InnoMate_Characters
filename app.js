@@ -65,7 +65,7 @@
 
     // 手機直式：虛擬艙放在標題與下方頭像之間，盡量放大
     if (phone.matches) {
-      const top = $("title").getBoundingClientRect().bottom + 4;
+      const top = $("title").getBoundingClientRect().bottom + Math.max(20, vh * 0.03); // 與標題保留一點距離
       const bottom = $("picks").getBoundingClientRect().top - 10; // 投票按鈕與頭像的上緣
       const s = Math.min((vw * 0.96) / product.width, (bottom - top) / product.height);
       return place(background.width * s, background.height * s,
@@ -266,9 +266,13 @@
     }
   });
 
-  const first = characters.find((c) => c.id === defaultId) ?? characters[0];
+  // defaultId 留空時一開始不選任何角色，虛擬艙維持空的，同時在背景先下載影片
+  const first = defaultId ? characters.find((c) => c.id === defaultId) : null;
   if (first) {
     grid.querySelector(`input[value="${CSS.escape(first.id)}"]`).checked = true;
     select(first);
+  } else {
+    request = 1; // 之後的第一次點選也照常播放換角特效
+    preloadAll();
   }
 })();
