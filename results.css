@@ -93,11 +93,6 @@ h1 { font-size: clamp(26px, 5.4vmin, 96px); font-weight: 800; line-height: 1.1; 
   box-shadow: 0 0 0 3px rgb(255 255 255 / .85), 0 .3em .8em rgb(0 0 0 / .35);
 }
 .face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; display: block; }
-.row.running .face { animation: hop 300ms ease-in-out infinite alternate; }
-@keyframes hop {
-  from { transform: translateY(0) rotate(-5deg); }
-  to   { transform: translateY(-16%) rotate(5deg); }
-}
 
 /* 名字放在頭像左邊，跟著頭像一起跑；起跑時剛好落在起跑區裡 */
 .name {
@@ -195,5 +190,5 @@ code { font-family: ui-monospace, Menlo, Consolas, monospace; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .live::before, .row.lead .ring, .row.running .face, .row.bump, .row.bump .count { animation: none; }
+  .live::before, .row.lead .ring, .row.bump, .row.bump .count { animation: none; }
 }

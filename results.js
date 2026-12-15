@@ -81,7 +81,6 @@ function frame(now) {
     r.count.textContent = n.toLocaleString();
     r.lane.style.setProperty("--p", p.toFixed(4));
     r.fill.style.transform = `scaleX(${p})`;
-    r.li.classList.toggle("running", t < 1 && r.from !== r.target); // 跑動中頭像會蹦跳
     total += n;
   }
   $("total").textContent = total.toLocaleString();
