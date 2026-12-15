@@ -59,9 +59,9 @@
     scene.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
   }
 
-  // 背景圖座標：艙體外殼右緣到整台中心的距離、圓形投票鈕的高度（艙體玻璃下半部）
+  // 背景圖座標：艙體外殼右緣到整台中心的距離、艙體底座與木桌交界的高度（圓形投票鈕的中心）
   const CABIN_HALF = 325;
-  const VOTE_Y = 1080;
+  const VOTE_Y = 1440;
 
   function layout() {
     const vw = innerWidth;
@@ -71,19 +71,16 @@
     if (phone.matches) {
       const top = $("title").getBoundingClientRect().bottom + Math.max(20, vh * 0.03); // 與標題保留一點距離
       const bottom = $("picks").getBoundingClientRect().top - 10; // 頭像的上緣
-      let s = Math.min((vw * 0.96) / product.width, (bottom - top) / product.height);
-      let center = vw / 2; // 整台虛擬艙的中心線
-      if (!$("vote").hidden) {
-        // 圓形投票鈕在右側：艙體右緣不能碰到按鈕。空間不夠時整台往左挪，桌面仍完整留在畫面內
-        const css = getComputedStyle(document.documentElement);
-        const right = vw - parseFloat(css.getPropertyValue("--side")) - parseFloat(css.getPropertyValue("--vote-d")) - 8;
-        s = Math.min(s, right / (CABIN_HALF + product.width / 2));
-        center = Math.min(center, right - CABIN_HALF * s);
-      }
+      const s = Math.min((vw * 0.96) / product.width, (bottom - top) / product.height);
       const y = (top + bottom) / 2 - (product.y + product.height / 2) * s;
-      document.documentElement.style.setProperty("--vote-y", `${y + VOTE_Y * s}px`);
+      // 圓形投票鈕：壓在艙體右下角、木桌邊緣上，像浮動按鈕；虛擬艙維持置中、放到最大
+      const d = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--vote-d"));
+      const side = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--side"));
+      const root = document.documentElement.style;
+      root.setProperty("--vote-x", `${Math.min(vw / 2 + CABIN_HALF * s, vw - side - d / 2)}px`);
+      root.setProperty("--vote-y", `${Math.min(y + VOTE_Y * s, bottom + 6 - d / 2)}px`); // 不壓到下方頭像
       return place(background.width * s, background.height * s,
-        center - (product.x + product.width / 2) * s, y);
+        vw / 2 - (product.x + product.width / 2) * s, y);
     }
 
     const free = document.querySelector(".picker").getBoundingClientRect().right; // 頭像右側開始的可用區
