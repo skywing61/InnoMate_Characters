@@ -50,12 +50,12 @@ async function firebaseStore(config) {
         throw e;
       }
     },
-    watchCounts(callback) {
+    watchCounts(callback, onError) {
       return fd.onValue(fd.ref(db, "votes"), (snap) => {
         const counts = {};
         snap.forEach((child) => { counts[child.key] = child.size; });
         callback(counts);
-      });
+      }, onError);
     },
     async isAdmin() {
       try {

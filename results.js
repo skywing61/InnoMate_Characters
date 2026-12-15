@@ -140,9 +140,17 @@ function toast(text) {
 
 // ---- 連上投票資料 ----
 const store = await createStore();
-if (!store) {
+// 設定說明區塊改成顯示問題原因
+function problem(title, text) {
+  $("setup").querySelector("h2").textContent = title;
+  $("setup").querySelectorAll("p").forEach((p, i) => { p.hidden = i > 0; if (i === 0) p.textContent = text; });
   $("setup").hidden = false;
   $("live").hidden = true;
+}
+
+if (!store) {
+  if (window.FIREBASE_CONFIG) problem("連不上投票資料庫", "請確認網路連線後重新整理。如果一直這樣，請確認 Firebase 的匿名登入已經啟用。");
+  else { $("setup").hidden = false; $("live").hidden = true; }
 } else {
   $("tools").hidden = false;
   if (store.mode === "demo") {
@@ -155,6 +163,9 @@ if (!store) {
     latest = counts;
     if (!opened) openBallots(); // 第一次拿到資料：從 0 開始開票
     else tweenTo(latest, { duration: UPDATE_TIME });
+  }, (e) => {
+    console.warn(e);
+    problem("讀不到票數", "請確認 Firebase Realtime Database 的「規則」已經換成 database.rules.json 的內容並按下發布。");
   });
 
   $("replay").addEventListener("click", openBallots);
