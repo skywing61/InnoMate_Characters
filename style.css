@@ -233,7 +233,7 @@ h1 {
   h1 { margin: 0; font-size: 18px; }
   .picks { flex: none; }
   .grid { flex: none; padding: 6px; }
-  /* 投票按鈕：圓形，壓在虛擬艙右下角的木桌邊緣（位置由 app.js 計算），頭像上方的空間全部留給虛擬艙 */
+  /* 投票按鈕：圓形，壓在虛擬艙右下方的木桌邊緣（位置由 app.js 計算），頭像上方的空間全部留給虛擬艙 */
   :root { --vote-d: 76px; }
   .vote {
     position: fixed; z-index: 3;
