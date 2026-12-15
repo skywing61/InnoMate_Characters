@@ -51,13 +51,12 @@ window.SETTINGS = {
   // softness ：邊緣柔化範圍。邊緣鋸齒就調高，角色深色處變半透明就調低
   removeBlack: { enabled: true, threshold: 16, softness: 24 },
 
-  // 開啟網頁時先顯示哪一位（填 id）
-  defaultId: "00",
+  // 開啟網頁時先顯示哪一位（填 id）；留空 "" 表示一開始不選任何角色，虛擬艙維持空的
+  defaultId: "",
 };
 
 window.CHARACTERS = [
-  // 沒有 video 的項目：展示空的虛擬艙；沒有 avatar 時格子只留灰底
-  { id: "00", name: "空虛擬艙" },
+  // 每一項是頭像格裡的一位角色。沒有 video 的項目會展示空的虛擬艙；沒有 avatar 時格子只留灰底
   {
     id: "01",
     name: "狐狸",
