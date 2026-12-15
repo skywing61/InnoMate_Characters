@@ -1,0 +1,187 @@
+:root {
+  --ink: #fff;
+  --panel: rgb(20 20 22 / .5);
+  --card-top: #6b6d70;
+  --card-bottom: #4c4e51;
+  --edge: clamp(20px, 3.2vmin, 64px);
+  --picker-left: 10.5vw; /* 頭像欄與螢幕左緣的距離 */
+  --gap: clamp(8px, 1.3vmin, 24px);
+  --radius: clamp(10px, 1.6vmin, 28px);
+  --cols: 2;
+  --card-w: clamp(76px, 14.8vmin, 340px);
+  --fade: 420ms;
+}
+
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body {
+  overflow: hidden;
+  color: var(--ink);
+  background: #7d7d7d;
+  font-family: "Noto Sans TC", "Microsoft JhengHei UI", "PingFang TC", sans-serif;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 背景圖＋影片：尺寸與位置由 app.js 依螢幕計算 */
+.scene { position: fixed; left: 0; top: 0; }
+/* 畫面比背景圖大時，把背景圖最外緣的顏色往外延伸，避免出現接縫 */
+.bleed {
+  position: absolute; inset: calc(1px - 100vmax);
+  border: 100vmax solid transparent;
+  border-image-slice: 2 fill;
+  border-image-repeat: stretch;
+}
+.scene > img { position: relative; display: block; width: 100%; height: 100%; }
+
+/* 底座光圈 */
+.light { position: absolute; overflow: visible; pointer-events: none; }
+.light.spill { mix-blend-mode: color; opacity: .8; } /* 桌面反光跟著變色 */
+.breathe { animation: breathe 4s ease-in-out infinite; } /* 呼吸一次的時間 */
+@keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+
+.layout { position: relative; height: 100%; width: max-content; }
+
+/* 左側：頭像 */
+.picker {
+  position: relative; z-index: 2;
+  height: 100%;
+  display: flex; flex-direction: column;
+  padding: var(--edge) 0 0 var(--picker-left);
+}
+h1 {
+  font-size: clamp(20px, 3.4vmin, 68px);
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: var(--edge);
+}
+.grid {
+  flex: 1; min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--card-w));
+  align-content: start;
+  gap: var(--gap);
+  /* 留白給選取外框，避免被捲動區裁掉 */
+  padding: 6px 6px var(--edge);
+  margin: -6px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.grid::-webkit-scrollbar { display: none; }
+
+.card {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: var(--radius);
+  cursor: pointer;
+  isolation: isolate;
+  transition: transform 160ms ease-out;
+}
+.card:active { transform: scale(.97); }
+.card input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+@property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes spin { to { --spin: 360deg; } }
+
+/* 外框：滑過為白色，選取時右下角帶彩光 */
+.card::before {
+  content: ""; position: absolute; inset: -5px; z-index: -1;
+  border-radius: calc(var(--radius) + 5px);
+  background: #fff;
+  opacity: 0;
+  transition: opacity 160ms;
+}
+@media (hover: hover) { .card:hover::before { opacity: .55; } }
+.card:has(:checked)::before {
+  animation: spin 4s linear infinite; /* 彩框轉一圈的時間 */
+  opacity: 1;
+  background: conic-gradient(from var(--spin), #fff 0 12%, #ffb0dc 22%, #a9b8ff 32%, #8ff0e2 42%, #d9f59a 54%, #fff 66%);
+}
+
+.face {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  overflow: hidden;
+  border-radius: inherit;
+  background: linear-gradient(var(--card-top), var(--card-bottom));
+}
+.face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.face span { font-size: clamp(16px, 3vmin, 60px); font-weight: 700; opacity: .75; }
+
+/* 虛擬艙內的影片 */
+.stage { position: absolute; container-type: size; }
+/* 完整畫面置中、不裁切：高度等於玻璃區，寬度依影片比例（16:9 會左右超出，黑邊由去背處理） */
+.stage video, .stage .view, .stage img {
+  position: absolute; left: 50%; top: 50%;
+  height: 100%; width: auto; max-width: none;
+  opacity: 0;
+  transition: opacity var(--fade) ease;
+  pointer-events: none;
+}
+.stage video.on, .stage .view.on, .stage img.on { opacity: 1; }
+.scene.key video:not(.transparent), .scene.key .stage img:not(.transparent) { filter: url(#remove-black); }
+
+/* 變身特效：範圍限制在玻璃艙內，左右邊緣柔化 */
+#magic {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(90deg, transparent, #000 6% 94%, transparent);
+}
+/* 特效切換時，角色在閃光中快速交替 */
+.stage.quick { --fade: 110ms; }
+
+/* 影片尚未放入時的提示 */
+.empty {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  gap: 3cqh;
+  text-align: center;
+  opacity: 0; transition: opacity var(--fade);
+  pointer-events: none;
+}
+.empty.on { opacity: 1; }
+.empty:has(p:empty) { display: none; } /* 沒有提示內容時完全不顯示，避免載入時閃一下 */
+.empty svg { height: 68%; fill: rgb(255 255 255 / .16); }
+.empty p {
+  order: -1;
+  padding: .6em 1.1em;
+  border-radius: 10px;
+  background: var(--panel);
+  font-size: clamp(11px, 5cqw, 36px);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* 直式螢幕：頭像改為單欄，把寬度留給角色 */
+@media (orientation: portrait) {
+  :root { --cols: 1; --picker-left: 5vw; --card-w: clamp(72px, 16.2vmin, 380px); }
+}
+
+/* 手機直式：虛擬艙在上，頭像排成四欄放在下方（條件與 app.js 相同） */
+@media (orientation: portrait) and (max-width: 700px) {
+  :root { --cols: 4; --gap: 8px; --radius: 12px; --side: 16px; --card-w: calc((100vw - 2 * var(--side) - 3 * var(--gap)) / 4); }
+  .layout { width: 100%; }
+  .picker {
+    justify-content: space-between;
+    padding: max(14px, env(safe-area-inset-top)) var(--side) max(14px, env(safe-area-inset-bottom));
+  }
+  h1 { margin: 0; font-size: 18px; }
+  .grid { flex: none; padding: 6px; }
+  .card { aspect-ratio: 1; }
+  .face img { object-position: 50% 12%; }
+}
+
+/* 手機橫式：縮小頭像，三排可以一次看完 */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root { --cols: 3; --gap: 8px; --radius: 10px; --edge: 12px; --card-w: 18.5vh; --picker-left: max(5vw, env(safe-area-inset-left)); }
+  h1 { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --fade: 0ms; }
+  .card { transition: none; }
+  .breathe { animation: none; }
+  .card:has(:checked)::before { animation: none; }
+}
