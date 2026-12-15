@@ -59,6 +59,10 @@
     scene.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
   }
 
+  // 背景圖座標：艙體外殼右緣到整台中心的距離、艙體底座與木桌交界的高度（圓形投票鈕的中心）
+  const CABIN_HALF = 325;
+  const VOTE_Y = 1440;
+
   function layout() {
     const vw = innerWidth;
     const vh = innerHeight;
@@ -66,11 +70,17 @@
     // 手機直式：虛擬艙放在標題與下方頭像之間，盡量放大
     if (phone.matches) {
       const top = $("title").getBoundingClientRect().bottom + Math.max(20, vh * 0.03); // 與標題保留一點距離
-      const bottom = $("picks").getBoundingClientRect().top - 10; // 投票按鈕與頭像的上緣
+      const bottom = $("picks").getBoundingClientRect().top - 10; // 頭像的上緣
       const s = Math.min((vw * 0.96) / product.width, (bottom - top) / product.height);
+      const y = (top + bottom) / 2 - (product.y + product.height / 2) * s;
+      // 圓形投票鈕：壓在艙體右下角、木桌邊緣上，像浮動按鈕；虛擬艙維持置中、放到最大
+      const d = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--vote-d"));
+      const side = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--side"));
+      const root = document.documentElement.style;
+      root.setProperty("--vote-x", `${Math.min(vw / 2 + CABIN_HALF * s, vw - side - d / 2)}px`);
+      root.setProperty("--vote-y", `${Math.min(y + VOTE_Y * s, bottom + 6 - d / 2)}px`); // 不壓到下方頭像
       return place(background.width * s, background.height * s,
-        vw / 2 - (product.x + product.width / 2) * s,
-        (top + bottom) / 2 - (product.y + product.height / 2) * s);
+        vw / 2 - (product.x + product.width / 2) * s, y);
     }
 
     const free = document.querySelector(".picker").getBoundingClientRect().right; // 頭像右側開始的可用區
