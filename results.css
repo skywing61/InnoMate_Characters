@@ -38,63 +38,98 @@ h1 { font-size: clamp(26px, 5.4vmin, 96px); font-weight: 800; line-height: 1.1; 
 }
 @keyframes blink { 50% { opacity: .3; } }
 
-/* 每位角色一列 */
+/* 每位角色一條跑道：名次｜跑道（頭像依票數往前跑）｜票數 */
 .rows { list-style: none; padding: 0; display: grid; gap: clamp(8px, 1.4vmin, 22px); }
 .row {
-  position: relative; isolation: isolate;
+  --runner: calc(var(--row) * .84);
+  position: relative;
   display: grid; align-items: center;
-  grid-template-columns: 2.2em var(--row) 1fr auto;
+  grid-template-columns: 2.2em 1fr auto;
   gap: clamp(10px, 2vmin, 32px);
   height: var(--row);
   padding-right: clamp(14px, 2.4vmin, 40px);
   border-radius: var(--radius);
   background: var(--panel);
   font-size: clamp(15px, 2.6vmin, 44px);
+  transition: background 400ms;
 }
+.row.lead { background: rgb(255 255 255 / .16); }
 .rank { text-align: center; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
-.face {
-  height: 100%; aspect-ratio: 1; overflow: hidden;
-  border-radius: var(--radius);
-  background: linear-gradient(#6b6d70, #4c4e51);
+.lane { --p: 0; position: relative; height: 100%; min-width: 0; }
+
+/* 跑道線與跑過的彩虹軌跡 */
+.track {
+  position: absolute; top: 50%;
+  left: calc(var(--runner) / 2); right: calc(var(--runner) / 2);
+  height: .32em; transform: translateY(-50%);
+  border-radius: 999px; background: rgb(255 255 255 / .14);
 }
-.face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; display: block; }
-.info { display: grid; gap: .35em; min-width: 0; }
-.name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.track { height: .55em; border-radius: 999px; background: rgb(255 255 255 / .14); overflow: hidden; }
 .fill {
   display: block; height: 100%; border-radius: inherit;
   transform-origin: left; transform: scaleX(0);
-  background: linear-gradient(90deg, #8ff0e2, #a9b8ff 40%, #ffb0dc 75%, #ffd0f0);
+  background: linear-gradient(90deg, rgb(143 240 226 / .2), #8ff0e2 30%, #a9b8ff 60%, #ffb0dc 85%, #ffd0f0);
+  box-shadow: 0 0 .6em rgb(169 184 255 / .7);
 }
+/* 終點線：黑白格 */
+.finish {
+  position: absolute; top: 14%; bottom: 14%;
+  right: calc(var(--runner) / 2 - .2em); width: .4em;
+  background: repeating-conic-gradient(#fff 0 25%, #2a2a30 0 50%) 0 0 / .4em .4em;
+  border-radius: 2px; opacity: .75;
+}
+
+/* 跑者：角色頭像 */
+.runner {
+  position: absolute; top: 50%; z-index: 1;
+  left: calc(var(--p) * (100% - var(--runner)));
+  width: var(--runner); height: var(--runner);
+  transform: translateY(-50%);
+}
+.face {
+  position: absolute; inset: 0; overflow: hidden;
+  border-radius: 50%;
+  background: linear-gradient(#6b6d70, #4c4e51);
+  box-shadow: 0 0 0 3px rgb(255 255 255 / .85), 0 .3em .8em rgb(0 0 0 / .35);
+}
+.face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; display: block; }
+.row.running .face { animation: hop 300ms ease-in-out infinite alternate; }
+@keyframes hop {
+  from { transform: translateY(0) rotate(-5deg); }
+  to   { transform: translateY(-16%) rotate(5deg); }
+}
+
+/* 名字跟著頭像跑：前半場在右邊，後半場改到左邊 */
+.name {
+  position: absolute; top: 50%; left: 100%; margin-left: .5em;
+  transform: translateY(-50%);
+  font-weight: 700; white-space: nowrap;
+  text-shadow: 0 1px 6px rgb(0 0 0 / .45);
+}
+.row.far .name { left: auto; right: 100%; margin: 0 .5em 0 0; }
+
+/* 領先：頭像外圈彩虹旋轉，頭上標「領先」 */
+@property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes spin { to { --spin: 360deg; } }
+.ring {
+  position: absolute; inset: -6px; border-radius: 50%;
+  background: conic-gradient(from var(--spin), #fff 0 12%, #ffb0dc 22%, #a9b8ff 32%, #8ff0e2 42%, #d9f59a 54%, #fff 66%);
+  box-shadow: 0 0 1.2em rgb(255 208 240 / .8);
+  opacity: 0; transition: opacity 400ms;
+}
+.row.lead .ring { opacity: 1; animation: spin 3s linear infinite; }
+.tag {
+  position: absolute; left: 50%; bottom: 100%; z-index: 2;
+  transform: translate(-50%, 35%);
+  padding: .1em .6em; border-radius: 999px;
+  background: #fff; color: #3a3a46; font-size: .5em; font-weight: 800; white-space: nowrap;
+  opacity: 0; transition: opacity 400ms;
+}
+.row.lead .tag { opacity: 1; }
+
 .count {
   min-width: 2.6em; text-align: right;
   font-size: 1.6em; font-weight: 800; font-variant-numeric: tabular-nums;
 }
-
-/* 領先：彩色外框旋轉，並標上「領先」 */
-@property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-@keyframes spin { to { --spin: 360deg; } }
-.row::before {
-  content: ""; position: absolute; inset: -3px; z-index: -1;
-  border-radius: calc(var(--radius) + 3px);
-  background: conic-gradient(from var(--spin), #fff 0 12%, #ffb0dc 22%, #a9b8ff 32%, #8ff0e2 42%, #d9f59a 54%, #fff 66%);
-  opacity: 0; transition: opacity 400ms;
-}
-.row.lead::before { opacity: 1; animation: spin 4s linear infinite; }
-/* 領先列的底色畫在外框上面一層，外框只露出邊緣 */
-.row::after {
-  content: ""; position: absolute; inset: 0; z-index: -1;
-  border-radius: var(--radius); background: #45464c;
-  opacity: 0; transition: opacity 400ms;
-}
-.row.lead::after { opacity: 1; }
-.tag {
-  position: absolute; right: clamp(14px, 2.4vmin, 40px); top: 0; transform: translateY(-50%);
-  padding: .15em .7em; border-radius: 999px;
-  background: #fff; color: #3a3a46; font-size: .55em; font-weight: 800;
-  opacity: 0; transition: opacity 400ms;
-}
-.row.lead .tag { opacity: 1; }
 /* 有新票進來：該列亮一下 */
 .row.bump .count { animation: bump 600ms cubic-bezier(.2, 1.6, .4, 1); }
 .row.bump { animation: flash 900ms ease-out; }
@@ -153,10 +188,11 @@ code { font-family: ui-monospace, Menlo, Consolas, monospace; }
 /* 手機直式：縮小頭像，名次與票數靠緊 */
 @media (max-width: 600px) {
   :root { --row: 64px; }
-  .row { grid-template-columns: 1.6em var(--row) 1fr auto; gap: 10px; font-size: 16px; }
+  .row { grid-template-columns: 1.4em 1fr auto; gap: 8px; font-size: 15px; padding-right: 12px; }
+  .count { min-width: 1.8em; font-size: 1.5em; }
   .head { align-items: start; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .live::before, .row.lead::before, .row.bump, .row.bump .count { animation: none; }
+  .live::before, .row.lead .ring, .row.running .face, .row.bump, .row.bump .count { animation: none; }
 }

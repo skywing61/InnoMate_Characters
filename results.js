@@ -1,5 +1,6 @@
 /* 開票頁：即時顯示每個角色的票數。
- * 開啟時所有票數從 0 開始往上跳（開票動畫），之後有人投票會即時加上去。 */
+ * 每位角色一條跑道，頭像依票數往終點跑，票數最高的跑在最前面。
+ * 開啟時所有人從起點出發、票數從 0 往上跳（開票動畫），之後有人投票會即時往前跑。 */
 import { createStore } from "./vote-store.js";
 
 const $ = (id) => document.getElementById(id);
@@ -16,13 +17,17 @@ const rows = characters.map((c) => {
   li.className = "row";
   li.innerHTML = `
     <span class="rank"></span>
-    <span class="face"></span>
-    <span class="info">
-      <span class="name"></span>
+    <span class="lane">
       <span class="track"><span class="fill"></span></span>
+      <span class="finish"></span>
+      <span class="runner">
+        <span class="ring"></span>
+        <span class="face"></span>
+        <span class="name"></span>
+        <span class="tag">領先</span>
+      </span>
     </span>
-    <span class="count">0</span>
-    <span class="tag">領先</span>`;
+    <span class="count">0</span>`;
   li.querySelector(".name").textContent = c.name;
   if (c.avatar) {
     const img = new Image();
@@ -34,6 +39,7 @@ const rows = characters.map((c) => {
   $("rows").append(li);
   return {
     id: c.id, li,
+    lane: li.querySelector(".lane"),
     fill: li.querySelector(".fill"),
     count: li.querySelector(".count"),
     rank: li.querySelector(".rank"),
@@ -71,8 +77,12 @@ function frame(now) {
     r.shown = r.from + (r.target - r.from) * ease(t);
     if (t < 1) busy = true;
     const n = Math.round(r.shown);
+    const p = r.shown / max; // 0 = 起點，1 = 終點
     r.count.textContent = n.toLocaleString();
-    r.fill.style.transform = `scaleX(${r.shown / max})`;
+    r.lane.style.setProperty("--p", p.toFixed(4));
+    r.fill.style.transform = `scaleX(${p})`;
+    r.li.classList.toggle("running", t < 1 && r.from !== r.target); // 跑動中頭像會蹦跳
+    r.li.classList.toggle("far", p > 0.55); // 跑過半場後名字改放頭像左邊
     total += n;
   }
   $("total").textContent = total.toLocaleString();
@@ -101,7 +111,12 @@ function bump(r) {
 
 function openBallots() {
   opened = true;
-  for (const r of rows) { r.shown = 0; r.target = 0; r.rank.textContent = ""; r.li.classList.remove("lead"); }
+  for (const r of rows) {
+    r.shown = 0; r.target = 0; r.rank.textContent = "";
+    r.li.classList.remove("lead", "far");
+    r.lane.style.setProperty("--p", 0);
+    r.fill.style.transform = "scaleX(0)";
+  }
   tweenTo(latest, { duration: OPEN_TIME, stagger: STAGGER });
 }
 
