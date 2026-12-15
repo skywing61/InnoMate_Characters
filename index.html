@@ -6,6 +6,9 @@
   <meta name="theme-color" content="#7d7d7d">
   <title>角色選擇</title>
   <link rel="stylesheet" href="style.css">
+  <!-- 背景圖最先下載（手機直式與其他畫面各用一張，條件與 style.css 相同） -->
+  <link rel="preload" as="image" href="assets/web_bg_phone.webp" fetchpriority="high" media="(orientation: portrait) and (max-width: 700px)">
+  <link rel="preload" as="image" href="assets/web_bg.webp" fetchpriority="high" media="not all and (orientation: portrait) and (max-width: 700px)">
 </head>
 <body>
   <!-- 黑色去背：依亮度計算透明度，數值由 app.js 依設定填入 -->
