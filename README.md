@@ -23,6 +23,16 @@
 
 在電腦上用網址加 `?ios` 可以預覽 iPhone 的播放方式（需透過網址開啟，不能直接點兩下檔案）。
 
+網頁開啟後會在背景依序下載所有角色的影片，之後切換角色幾乎不用等（手機開啟省流量模式時不會預先下載）。
+
+新影片放進來前建議先壓縮，畫質幾乎看不出差別，檔案約小 3 倍：
+
+```sh
+ffmpeg -c:v libvpx-vp9 -i 原檔.webm -vf format=yuva420p -c:v libvpx-vp9 -pix_fmt yuva420p -b:v 0 -crf 35 -row-mt 1 -deadline good -cpu-used 1 -an xxx-action.webm
+ffmpeg -i 原檔-ios.mp4 -c:v libx264 -preset veryslow -crf 26 -profile:v high -pix_fmt yuv420p -tune film -movflags +faststart -an xxx-action-ios.mp4
+```
+WebM 那行開頭的 `-c:v libvpx-vp9` 一定要放在 `-i` 前面，才會保留透明度。
+
 ## 手機版條件
 直式且寬度 700px 以下。`style.css` 與 `app.js` 的條件必須相同。
 
