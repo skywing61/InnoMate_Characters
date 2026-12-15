@@ -170,7 +170,7 @@ h1 {
   h1 { margin: 0; font-size: 18px; }
   .grid { flex: none; padding: 6px; }
   .card { aspect-ratio: 1; }
-  .face img { object-position: 50% 12%; }
+  .face img { object-position: 50% var(--face-y, 12%); }
 }
 
 /* 手機橫式：縮小頭像，三排可以一次看完 */

@@ -127,6 +127,8 @@
       const img = new Image();
       img.alt = "";
       img.draggable = false;
+      if (c.avatarY != null) img.style.setProperty("--face-y", `${c.avatarY}%`);
+      img.onload = () => label.remove(); // 透明頭像不要透出編號
       img.onerror = () => img.remove(); // 頭像讀取失敗時顯示編號
       img.src = c.avatar;
       face.append(label, img);

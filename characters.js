@@ -112,4 +112,15 @@ window.CHARACTERS = [
     scale: 1,
     offsetY: 6,
   },
+  {
+    id: "07",
+    name: "精靈",
+    avatar: "assets/avatars/fairy_avatar.webp",
+    still: "assets/avatars/fairy_still.webp",
+    avatarY: 75, // 手機方形頭像的取景高低（0 = 最上、100 = 最下）
+    video: "assets/videos/fairy-action.webm",
+    transparent: true,
+    scale: 1,
+    offsetY: 3,
+  },
 ];
