@@ -212,6 +212,11 @@ h1 {
   overflow-wrap: anywhere;
 }
 
+/* 橫式螢幕出現投票按鈕時，頭像稍微縮小，八格仍能一次看完 */
+@media (orientation: landscape) and (min-height: 501px) {
+  :root:has(.vote:not([hidden])) { --card-w: clamp(76px, min(14.8vmin, 13vh), 340px); }
+}
+
 /* 直式螢幕：頭像改為單欄，把寬度留給角色 */
 @media (orientation: portrait) {
   :root { --cols: 1; --picker-left: 5vw; --card-w: clamp(72px, 16.2vmin, 380px); }

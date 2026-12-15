@@ -59,7 +59,6 @@ function tweenTo(counts, { duration, stagger = 0 }) {
     r.start = now + i * stagger;
     r.duration = reduceMotion ? 0 : duration;
   });
-  ranks();
   if (!running) { running = true; requestAnimationFrame(frame); }
 }
 
@@ -87,8 +86,9 @@ function ranks() {
   for (const r of rows) r.rank.textContent = r.target ? sorted.indexOf(r.target) + 1 : "";
 }
 
-// 動畫結束後才標出領先者，避免開票途中就劇透
+// 動畫結束後才標出名次與領先者，避免開票途中就劇透
 function leaders() {
+  ranks();
   const top = Math.max(...rows.map((r) => r.target));
   for (const r of rows) r.li.classList.toggle("lead", top > 0 && r.target === top);
 }
@@ -101,7 +101,7 @@ function bump(r) {
 
 function openBallots() {
   opened = true;
-  for (const r of rows) { r.shown = 0; r.target = 0; r.li.classList.remove("lead"); }
+  for (const r of rows) { r.shown = 0; r.target = 0; r.rank.textContent = ""; r.li.classList.remove("lead"); }
   tweenTo(latest, { duration: OPEN_TIME, stagger: STAGGER });
 }
 
