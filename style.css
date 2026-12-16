@@ -111,7 +111,7 @@ h1 {
 .face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .face span { font-size: clamp(16px, 3vmin, 60px); font-weight: 700; opacity: .75; }
 
-/* 投票按鈕：圓形，浮在虛擬艙右下方的木桌邊緣（位置由 app.js 計算），不佔頭像欄的空間 */
+/* 投票按鈕：圓形，浮在虛擬艙左下方的木桌邊緣（位置由 app.js 計算），不佔頭像欄的空間 */
 .vote {
   position: fixed; z-index: 3;
   left: var(--vote-x, 75%); top: var(--vote-y, 60%);
@@ -147,7 +147,7 @@ h1 {
 @keyframes pop { 0% { transform: scale(.9); } 60% { transform: scale(1.07); } 100% { transform: scale(1); } }
 /* 投票後的提示，浮在按鈕上方 */
 .vote p {
-  position: absolute; right: 0; bottom: calc(100% + 8px);
+  position: absolute; left: 0; bottom: calc(100% + 8px);
   transform: translateY(6px);
   padding: .45em .9em; border-radius: 999px;
   background: var(--panel); backdrop-filter: blur(6px);

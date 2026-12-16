@@ -59,17 +59,17 @@
     scene.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
   }
 
-  // 背景圖座標：圓形投票鈕的中心，在木桌右側邊緣上（距整台中心 VOTE_X，高度 VOTE_Y），不蓋到底座光圈
-  const CABIN_HALF = 325; // 艙體外殼右緣到整台中心的距離
+  // 背景圖座標：圓形投票鈕的中心，在木桌左側邊緣上（距整台中心 VOTE_X，高度 VOTE_Y），不蓋到底座光圈
+  const CABIN_HALF = 325; // 艙體外殼左緣到整台中心的距離
   const VOTE_X = 405;
   const VOTE_Y = 1475;
 
-  // 圓形投票鈕：壓在艙體右下方的木桌邊緣上，像浮動按鈕；不佔頭像欄的空間，出現時版面不會跳動
-  // center：整台中心的螢幕 x；y：背景圖上緣；s：背景縮放；bottom：按鈕下緣的界線
-  function placeVote(center, y, s, bottom) {
+  // 圓形投票鈕：壓在艙體左下方的木桌邊緣上，像浮動按鈕；不佔頭像欄的空間，出現時版面不會跳動
+  // center：整台中心的螢幕 x；y：背景圖上緣；s：背景縮放；left、bottom：按鈕左緣與下緣的界線
+  function placeVote(center, y, s, left, bottom) {
     const d = $("vote").offsetWidth || 0; // 還沒顯示時是 0；顯示後 vote.js 會觸發重新計算
     const root = document.documentElement.style;
-    root.setProperty("--vote-x", `${Math.min(center + Math.max(VOTE_X * s, CABIN_HALF * s + d / 2 + 4), innerWidth - 16 - d / 2)}px`);
+    root.setProperty("--vote-x", `${Math.max(center - Math.max(VOTE_X * s, CABIN_HALF * s + d / 2 + 4), left + d / 2)}px`);
     root.setProperty("--vote-y", `${Math.min(y + VOTE_Y * s, bottom - d / 2)}px`);
   }
 
@@ -83,7 +83,7 @@
       const bottom = $("picks").getBoundingClientRect().top - 10; // 頭像的上緣
       const s = Math.min((vw * 0.96) / product.width, (bottom - top) / product.height);
       const y = (top + bottom) / 2 - (product.y + product.height / 2) * s;
-      placeVote(vw / 2, y, s, bottom + 6); // 不壓到下方頭像
+      placeVote(vw / 2, y, s, 16, bottom + 6); // 不壓到下方頭像
       return place(background.width * s, background.height * s,
         vw / 2 - (product.x + product.width / 2) * s, y);
     }
@@ -115,7 +115,7 @@
     // 垂直：橫式時虛擬艙（含桌面）上下置中，桌腳由背景延伸接到畫面底部；直式時靠下
     const y = narrow ? vh - h : vh / 2 - (product.y + product.height / 2) * s;
 
-    placeVote(x + center * s, y, s, vh - 16);
+    placeVote(x + center * s, y, s, free + 4, vh - 16); // 不壓到左側頭像
     place(w, h, x, y);
   }
 
