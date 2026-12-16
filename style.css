@@ -10,6 +10,7 @@
   --cols: 2;
   --card-w: clamp(76px, 14.8vmin, 340px);
   --fade: 420ms;
+  --vote-d: clamp(64px, 10.5vmin, 230px); /* 投票按鈕直徑 */
 }
 
 * { box-sizing: border-box; margin: 0; }
@@ -110,20 +111,21 @@ h1 {
 .face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .face span { font-size: clamp(16px, 3vmin, 60px); font-weight: 700; opacity: .75; }
 
-/* 投票按鈕：寬度與頭像欄相同 */
+/* 投票按鈕：圓形，浮在虛擬艙右下方的木桌邊緣（位置由 app.js 計算），不佔頭像欄的空間 */
 .vote {
-  position: relative;
-  width: calc(var(--cols) * var(--card-w) + (var(--cols) - 1) * var(--gap));
-  margin-bottom: calc(var(--gap) + 4px);
+  position: fixed; z-index: 3;
+  left: var(--vote-x, 75%); top: var(--vote-y, 60%);
+  width: var(--vote-d); height: var(--vote-d);
+  transform: translate(-50%, -50%);
 }
 .vote[hidden] { display: none; }
-.vote.idle { visibility: hidden; } /* 空虛擬艙：保留位置，版面不跳動 */
+.vote.idle { visibility: hidden; } /* 還沒選角色時不顯示 */
 .vote button {
-  display: block; width: 100%;
-  padding: .62em 1em;
-  border: 0; border-radius: 999px;
-  font: inherit; font-weight: 800; letter-spacing: .06em;
-  font-size: clamp(16px, 2.6vmin, 44px);
+  display: grid; place-items: center;
+  width: 100%; height: 100%; padding: .4em;
+  border: 0; border-radius: 50%;
+  font: inherit; font-weight: 800; letter-spacing: .02em;
+  font-size: calc(var(--vote-d) * .224); line-height: 1.15;
   color: #23232b;
   background: linear-gradient(100deg, #8ff0e2, #a9b8ff 30%, #ffb0dc 55%, #d9f59a 80%, #8ff0e2) 0 0 / 200% 100%;
   box-shadow: 0 6px 22px rgb(140 170 255 / .45), inset 0 0 0 2px rgb(255 255 255 / .7);
@@ -137,7 +139,7 @@ h1 {
 .vote button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .vote button:disabled { cursor: default; }
 .vote button.voted {
-  color: #fff; background: rgb(255 255 255 / .16);
+  color: #fff; background: rgb(36 36 44 / .72); backdrop-filter: blur(6px); /* 疊在木桌上也看得清楚 */
   box-shadow: inset 0 0 0 2px rgb(255 255 255 / .55);
   animation: none;
 }
@@ -145,15 +147,15 @@ h1 {
 @keyframes pop { 0% { transform: scale(.9); } 60% { transform: scale(1.07); } 100% { transform: scale(1); } }
 /* 投票後的提示，浮在按鈕上方 */
 .vote p {
-  position: absolute; left: 50%; bottom: calc(100% + 8px);
-  transform: translate(-50%, 6px);
+  position: absolute; right: 0; bottom: calc(100% + 8px);
+  transform: translateY(6px);
   padding: .45em .9em; border-radius: 999px;
   background: var(--panel); backdrop-filter: blur(6px);
   font-size: clamp(13px, 1.8vmin, 28px); white-space: nowrap;
   opacity: 0; pointer-events: none;
   transition: opacity 200ms, transform 200ms;
 }
-.vote p.on { opacity: 1; transform: translate(-50%, 0); }
+.vote p.on { opacity: 1; transform: none; }
 .spark {
   position: absolute; left: 50%; top: 50%;
   width: 14px; height: 14px; border-radius: 50%;
@@ -212,11 +214,6 @@ h1 {
   overflow-wrap: anywhere;
 }
 
-/* 橫式螢幕出現投票按鈕時，頭像稍微縮小，八格仍能一次看完 */
-@media (orientation: landscape) and (min-height: 501px) {
-  :root:has(.vote:not([hidden])) { --card-w: clamp(76px, min(14.8vmin, 13vh), 340px); }
-}
-
 /* 直式螢幕：頭像改為單欄，把寬度留給角色 */
 @media (orientation: portrait) {
   :root { --cols: 1; --picker-left: 5vw; --card-w: clamp(72px, 16.2vmin, 380px); }
@@ -224,7 +221,7 @@ h1 {
 
 /* 手機直式：虛擬艙在上，頭像排成四欄放在下方（條件與 app.js 相同） */
 @media (orientation: portrait) and (max-width: 700px) {
-  :root { --cols: 4; --gap: 8px; --radius: 12px; --side: 16px; --card-w: calc((100vw - 2 * var(--side) - 3 * var(--gap)) / 4); }
+  :root { --cols: 4; --gap: 8px; --radius: 12px; --side: 16px; --vote-d: 76px; --card-w: calc((100vw - 2 * var(--side) - 3 * var(--gap)) / 4); }
   .layout { width: 100%; }
   .picker {
     justify-content: space-between;
@@ -233,23 +230,6 @@ h1 {
   h1 { margin: 0; font-size: 18px; }
   .picks { flex: none; }
   .grid { flex: none; padding: 6px; }
-  /* 投票按鈕：圓形，壓在虛擬艙右下方的木桌邊緣（位置由 app.js 計算），頭像上方的空間全部留給虛擬艙 */
-  :root { --vote-d: 76px; }
-  .vote {
-    position: fixed; z-index: 3;
-    left: var(--vote-x, 75%); top: var(--vote-y, 60%);
-    width: var(--vote-d); height: var(--vote-d); margin: 0;
-    transform: translate(-50%, -50%);
-  }
-  .vote button {
-    width: 100%; height: 100%; padding: 8px;
-    border-radius: 50%;
-    display: grid; place-items: center;
-    font-size: 17px; line-height: 1.15; letter-spacing: .02em;
-  }
-  .vote button.voted { background: rgb(36 36 44 / .72); backdrop-filter: blur(6px); } /* 疊在木桌上也看得清楚 */
-  .vote p { left: auto; right: 0; transform: translateY(6px); }
-  .vote p.on { transform: none; }
   .card { aspect-ratio: 1; }
   .face img { object-position: 50% var(--face-y, 12%); }
 }
