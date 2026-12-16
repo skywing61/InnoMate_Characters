@@ -75,7 +75,10 @@
       <div class="picks" id="picks">
         <!-- 投票：vote.js 依目前選的角色切換「投我！」與「已投票」 -->
         <div class="vote" id="vote" hidden>
-          <button type="button" id="voteButton"><span id="voteLabel"></span></button>
+          <button type="button" id="voteButton">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S4 15.8 2.4 11C1.200 7 3.600 4 7 4c2.200 0 3.900 1.200 5 3 1.100-1.800 2.800-3 5-3 3.400 0 5.800 3 4.600 7C20 15.800 12 21 12 21z"/></svg>
+            <span id="voteLabel"></span>
+          </button>
           <p id="voteNote" role="status"></p>
         </div>
         <div class="grid" id="grid" role="radiogroup" aria-labelledby="title"></div>

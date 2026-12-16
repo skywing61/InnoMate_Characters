@@ -10,7 +10,7 @@
   --cols: 2;
   --card-w: clamp(76px, 14.8vmin, 340px);
   --fade: 420ms;
-  --vote-d: clamp(64px, 10.5vmin, 230px); /* 投票按鈕直徑 */
+  --vote-h: clamp(40px, 6.3vmin, 138px); /* 投票按鈕高度 */
 }
 
 * { box-sizing: border-box; margin: 0; }
@@ -111,21 +111,21 @@ h1 {
 .face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .face span { font-size: clamp(16px, 3vmin, 60px); font-weight: 700; opacity: .75; }
 
-/* 投票按鈕：圓形，浮在虛擬艙左下方的木桌邊緣（位置由 app.js 計算），不佔頭像欄的空間 */
+/* 投票按鈕：膠囊＋愛心，浮在虛擬艙左下方的木桌旁（位置由 app.js 計算），不佔頭像欄的空間 */
 .vote {
   position: fixed; z-index: 3;
   left: var(--vote-x, 75%); top: var(--vote-y, 60%);
-  width: var(--vote-d); height: var(--vote-d);
+  width: calc(var(--vote-h) * 2.9); height: var(--vote-h);
   transform: translate(-50%, -50%);
 }
 .vote[hidden] { display: none; }
 .vote.idle { visibility: hidden; } /* 還沒選角色時不顯示 */
 .vote button {
-  display: grid; place-items: center;
-  width: 100%; height: 100%; padding: .4em;
-  border: 0; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; gap: .35em;
+  width: 100%; height: 100%; padding: 0;
+  border: 0; border-radius: 999px;
   font: inherit; font-weight: 800; letter-spacing: .02em;
-  font-size: calc(var(--vote-d) * .224); line-height: 1.15;
+  font-size: calc(var(--vote-h) * .385); line-height: 1; white-space: nowrap;
   color: #23232b;
   background: linear-gradient(100deg, #8ff0e2, #a9b8ff 30%, #ffb0dc 55%, #d9f59a 80%, #8ff0e2) 0 0 / 200% 100%;
   box-shadow: 0 6px 22px rgb(140 170 255 / .45), inset 0 0 0 2px rgb(255 255 255 / .7);
@@ -138,6 +138,8 @@ h1 {
 .vote button:active:not(:disabled) { transform: scale(.97); }
 .vote button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .vote button:disabled { cursor: default; }
+.vote svg { width: 1.15em; height: 1.15em; fill: currentColor; }
+.vote button.voted svg { display: none; } /* 已投票：文字本身有打勾 */
 .vote button.voted {
   color: #fff; background: rgb(36 36 44 / .72); backdrop-filter: blur(6px); /* 疊在木桌上也看得清楚 */
   box-shadow: inset 0 0 0 2px rgb(255 255 255 / .55);
@@ -221,7 +223,7 @@ h1 {
 
 /* 手機直式：虛擬艙在上，頭像排成四欄放在下方（條件與 app.js 相同） */
 @media (orientation: portrait) and (max-width: 700px) {
-  :root { --cols: 4; --gap: 8px; --radius: 12px; --side: 16px; --vote-d: 76px; --card-w: calc((100vw - 2 * var(--side) - 3 * var(--gap)) / 4); }
+  :root { --cols: 4; --gap: 8px; --radius: 12px; --side: 16px; --vote-h: 46px; --card-w: calc((100vw - 2 * var(--side) - 3 * var(--gap)) / 4); }
   .layout { width: 100%; }
   .picker {
     justify-content: space-between;
