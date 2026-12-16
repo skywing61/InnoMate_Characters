@@ -181,6 +181,11 @@ code { font-family: ui-monospace, Menlo, Consolas, monospace; }
 .confirm .danger { background: #ff8a8a; color: #2a1010; }
 .confirm button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
+/* 橫式螢幕：跑道矮一點，八位角色一次看完 */
+@media (orientation: landscape) {
+  :root { --row: clamp(56px, 8.3vmin, 150px); }
+}
+
 /* 手機直式：縮小頭像，名次與票數靠緊 */
 @media (max-width: 600px) {
   :root { --row: 64px; }

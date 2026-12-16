@@ -216,7 +216,7 @@ h1 {
 
 /* 直式螢幕：頭像改為單欄，把寬度留給角色 */
 @media (orientation: portrait) {
-  :root { --cols: 1; --picker-left: 5vw; --card-w: clamp(72px, 16.2vmin, 380px); }
+  :root { --cols: 1; --picker-left: 5vw; --card-w: clamp(72px, min(16.2vmin, 7.7vh), 380px); /* 7.7vh：八位角色一次看完 */ }
 }
 
 /* 手機直式：虛擬艙在上，頭像排成四欄放在下方（條件與 app.js 相同） */

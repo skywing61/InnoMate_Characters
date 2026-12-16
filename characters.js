@@ -128,4 +128,15 @@ window.CHARACTERS = [
     scale: 1,
     offsetY: 3,
   },
+  {
+    id: "08",
+    name: "松鼠",
+    avatar: "assets/avatars/squirrel_avatar.webp",
+    still: "assets/avatars/squirrel_still.webp",
+    avatarY: 30,
+    video: "assets/videos/squirrel-action.webm",
+    transparent: true,
+    scale: 1.08,
+    offsetY: 3,
+  },
 ];
