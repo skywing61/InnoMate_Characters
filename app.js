@@ -59,21 +59,31 @@
     scene.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
   }
 
-  // 背景圖座標：木桌左緣到整台中心的距離、投票按鈕中心的高度（與木桌同高，不蓋到底座光圈）
+  // 背景圖座標：木桌、艙體的左緣到整台中心的距離，以及投票按鈕中心的高度
   const TABLE_HALF = 435;
-  const VOTE_Y = 1475;
+  const CABIN_HALF = 325;
+  const VOTE_Y = 1200;       // 左側有空間時的高度：數字越小越高
+  const VOTE_Y_TABLE = 1475; // 手機直式：壓在木桌上，不蓋到底座光圈
   const TABLE_BOTTOM = 1555; // 木桌前緣的最低點
 
-  // 投票按鈕：放在木桌左邊、不壓到裝置；左側不夠寬時改放到木桌下方，手機直式沒有空間才壓在木桌上。不佔頭像欄的空間，出現時版面不會跳動
+  // 投票按鈕：有空間時放在虛擬艙左邊較高、容易看見的位置；左側放不下時改到木桌下方，
+  // 手機直式沒有空間才壓在木桌上。不佔頭像欄的空間，出現時版面不會跳動
   // center：整台中心的螢幕 x；y：背景圖上緣；s：背景縮放；left、bottom：按鈕左緣與下緣的界線
   function placeVote(center, y, s, left, bottom) {
     const { offsetWidth: w, offsetHeight: h } = $("vote"); // 還沒顯示時是 0；顯示後 vote.js 會觸發重新計算
+    const cabin = center - CABIN_HALF * s;
+    const fits = cabin - left >= w + 8;
+    let cx = left + w / 2;
+    let cy = y + TABLE_BOTTOM * s + h * 0.6;
+    if (fits) {
+      // 盡量對齊木桌左緣外側；空間較窄時在頭像與艙體之間置中
+      cx = Math.max(center - TABLE_HALF * s - h * 0.35 - w / 2, (left + cabin) / 2);
+      cx = Math.min(cx, cabin - 8 - w / 2);
+      cy = y + VOTE_Y * s;
+    } else if (phone.matches) cy = y + VOTE_Y_TABLE * s;
     const root = document.documentElement.style;
-    const beside = center - TABLE_HALF * s - h * 0.35 - w / 2;
-    const fits = beside >= left + w / 2;
-    const top = fits || phone.matches ? y + VOTE_Y * s : y + TABLE_BOTTOM * s + h * 0.6;
-    root.setProperty("--vote-x", `${fits ? beside : left + w / 2}px`);
-    root.setProperty("--vote-y", `${Math.min(top, bottom - h / 2)}px`);
+    root.setProperty("--vote-x", `${cx}px`);
+    root.setProperty("--vote-y", `${Math.min(cy, bottom - h / 2)}px`);
   }
 
   function layout() {
